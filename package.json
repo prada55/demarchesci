@@ -16,10 +16,12 @@
     "lint:ia": "node scripts/lint-ia.mjs src public",
     "build:test": "node scripts/build-test.mjs",
     "verify:prod": "node scripts/verifier-build-production.mjs dist",
-    "test": "npm run test:schema && npm run build:test && npm run test:fiche && npm run test:garde-fou",
+    "test": "npm run test:registres && npm run test:schema && npm run build:test && npm run test:fiche && npm run test:garde-fou && npm run test:decouplage",
     "test:schema": "node scripts/tests/tester-schema.mjs",
     "test:fiche": "node scripts/tests/verifier-build-test.mjs",
-    "test:garde-fou": "node scripts/tests/tester-garde-fou.mjs"
+    "test:garde-fou": "node scripts/tests/tester-garde-fou.mjs",
+    "test:registres": "node --disable-warning=ExperimentalWarning scripts/tests/tester-registres.mjs",
+    "test:decouplage": "node scripts/tests/tester-decouplage.mjs"
   },
   "dependencies": {
     "astro": "^7.4.14"

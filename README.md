@@ -28,7 +28,7 @@ npm run dev        # http://localhost:4321/demarchesci/
 | `npm run lint:ia` | Vérifie les règles de design (voir `docs/design.md`)         |
 | `npm run build`   | Génère le site statique dans `dist/`                         |
 | `npm run verify:prod` | Garde-fou : échoue si un contenu de test est dans `dist/` |
-| `npm test`        | Tests du schéma, build de test et contrôle du garde-fou      |
+| `npm test`        | Tests des registres, du schéma, du rendu, du garde-fou et du découplage |
 | `npm run build:test` | Build de test avec la fiche fictive, dans `dist-test/`    |
 | `npm run preview` | Sert le contenu de `dist/` en local                          |
 
@@ -42,6 +42,7 @@ npm run dev        # http://localhost:4321/demarchesci/
 ├── docs/
 │   ├── design.md                  # Règles de design du projet
 │   ├── contenu.md                 # Rédiger et vérifier une fiche
+│   ├── registres.md               # Registres de confiance (domaines, organismes)
 │   └── modele-fiche.yaml          # Modèle de fiche (champs vides)
 ├── public/                        # Fichiers servis tels quels (favicon…)
 ├── scripts/
@@ -59,18 +60,20 @@ npm run dev        # http://localhost:4321/demarchesci/
 │   │   ├── types.ts               # Types (déduits du schéma)
 │   │   ├── categories.ts          # Classement thématique provisoire
 │   │   ├── demarches.ts           # Accès aux fiches publiées
-│   │   ├── organismes.ts          # Référentiel des organismes (vide)
-│   │   ├── sources-autorisees.ts  # Domaines officiels autorisés (vide)
-│   │   └── referentiels.ts        # Référentiels selon le mode (production / test)
+│   │   ├── organismes.ts          # Registre des organismes (vide)
+│   │   ├── sources-autorisees.ts  # Registre des domaines autorisés (vide)
+│   │   └── referentiels.ts        # Accès aux registres (production / test)
 │   ├── layouts/BaseLayout.astro   # Squelette HTML commun, SEO de base
 │   ├── lib/
 │   │   ├── schema-demarche.ts     # Schéma de validation des fiches
+│   │   ├── registres.ts           # Validation des registres, URL, validité de 6 mois
+│   │   ├── alertes.ts             # Alertes non bloquantes (console, annotations CI)
 │   │   ├── format.ts              # Dates et montants en français
 │   │   ├── url.ts                 # withBase() : liens compatibles /demarchesci/
 │   │   └── supabase.ts            # Lecture de la config Supabase (aucune connexion)
 │   ├── pages/                     # Une route par fichier
 │   └── styles/global.css          # Variables de design et styles de base
-├── tests/fixtures/                # Fiche et référentiels FICTIFS (tests uniquement)
+├── tests/fixtures/                # Fiche et registres FICTIFS (tests uniquement, jamais importés par src/)
 ├── astro.config.mjs               # site + base « /demarchesci »
 └── .env.example                   # Modèle des variables d’environnement
 ```
@@ -91,7 +94,13 @@ import { withBase } from '../lib/url';
 Une fiche = un fichier `src/content/demarches/<slug>.yaml`, publié à l’adresse `/demarchesci/demarches/<slug>/`.
 
 1. Copier `docs/modele-fiche.yaml` et suivre `docs/contenu.md`.
-2. Le schéma (`src/lib/schema-demarche.ts`) fait échouer le build si une information n’est pas sourcée, si une source n’est pas sur un domaine autorisé, ou si un frais ou un délai est affiché sans vérification.
+2. Le schéma (`src/lib/schema-demarche.ts`) fait échouer le build dans les cas suivants :
+   - une information n’est pas sourcée ;
+   - une source n’est pas sur un hôte exact du registre, ou utilise un port non standard ;
+   - l’organisme d’une source n’est pas le propriétaire du domaine ;
+   - un domaine ou un organisme a dépassé 6 mois de validité ;
+   - un frais ou un délai est affiché sans vérification.
+   Les registres eux-mêmes sont validés à chaque build : voir [`docs/registres.md`](docs/registres.md).
 3. Seules les fiches au statut `publie` génèrent une page.
 
 ### Fiche fictive de test

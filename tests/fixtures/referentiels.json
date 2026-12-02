@@ -1,0 +1,48 @@
+{
+  "_avertissement": "REGISTRES FICTIFS – tests uniquement (npm run build:test). example.org et ses sous-domaines sont réservés à la documentation (RFC 2606) : ils ne peuvent appartenir à aucune administration. Jamais lus en production.",
+  "organismes": [
+    {
+      "id": "fictif-portail-test",
+      "nom": "[FICTIF] Portail institutionnel de test",
+      "preuves": [
+        { "url": "https://portail.example.org/fictif/identite", "titre": "[FICTIF] Page d’identité du portail de test", "consulteeLe": "2026-01-10" }
+      ],
+      "verifieLe": "2026-01-12",
+      "validePar": "[FICTIF] tests automatisés"
+    },
+    {
+      "id": "fictif-organisme-test",
+      "nom": "[FICTIF] Organisme de test",
+      "sigle": "TEST",
+      "preuves": [
+        { "url": "https://example.org/fictif/identite", "titre": "[FICTIF] Page d’identité de l’organisme de test", "consulteeLe": "2026-01-10" }
+      ],
+      "verifieLe": "2026-01-12",
+      "validePar": "[FICTIF] tests automatisés"
+    }
+  ],
+  "domaines": [
+    {
+      "domaine": "portail.example.org",
+      "organismeId": "fictif-portail-test",
+      "portailInstitutionnel": true,
+      "racineDeConfiance": true,
+      "preuves": {
+        "pageIdentite": { "url": "https://portail.example.org/fictif/identite", "titre": "[FICTIF] Page d’identité du portail de test", "consulteeLe": "2026-01-10" }
+      },
+      "verifieLe": "2026-01-12",
+      "validePar": "[FICTIF] tests automatisés"
+    },
+    {
+      "domaine": "example.org",
+      "organismeId": "fictif-organisme-test",
+      "portailInstitutionnel": false,
+      "preuves": {
+        "lienDepuisPortail": { "url": "https://portail.example.org/fictif/annuaire", "titre": "[FICTIF] Annuaire du portail de test", "consulteeLe": "2026-01-10" },
+        "pageIdentite": { "url": "https://example.org/fictif/identite", "titre": "[FICTIF] Page d’identité de l’organisme de test", "consulteeLe": "2026-01-10" }
+      },
+      "verifieLe": "2026-01-12",
+      "validePar": "[FICTIF] tests automatisés"
+    }
+  ]
+}
