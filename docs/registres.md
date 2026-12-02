@@ -66,6 +66,8 @@ La règle D3 exige un lien depuis un portail **déjà validé**. Le tout premier
 
 ## Ajouter ou revérifier une entrée
 
+Les candidats déjà étudiés et leurs preuves sont consignés dans [`referentiel-candidats.md`](referentiel-candidats.md) (statut « candidat » uniquement).
+
 1. Rassembler les preuves sur les sites officiels eux-mêmes, jamais d’après un moteur de recherche seul.
 2. Soumettre la proposition au propriétaire du projet : aucune entrée sans sa **validation explicite**.
 3. Ouvrir une pull request qui n’ajoute **que** les entrées validées, avec leurs preuves.

@@ -43,6 +43,7 @@ npm run dev        # http://localhost:4321/demarchesci/
 │   ├── design.md                  # Règles de design du projet
 │   ├── contenu.md                 # Rédiger et vérifier une fiche
 │   ├── registres.md               # Registres de confiance (domaines, organismes)
+│   ├── referentiel-candidats.md   # Dossier des preuves des candidats (non validés)
 │   └── modele-fiche.yaml          # Modèle de fiche (champs vides)
 ├── public/                        # Fichiers servis tels quels (favicon…)
 ├── scripts/
