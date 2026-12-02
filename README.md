@@ -33,7 +33,9 @@ npm run dev        # http://localhost:4321/demarchesci/
 
 ```
 .
-├── .github/workflows/deploy.yml   # CI : vérifications, build, publication Pages
+├── .github/workflows/
+│   ├── ci.yml                     # Vérifications + build (ne publie jamais)
+│   └── deploy.yml                 # Publication Pages, manuelle, depuis main
 ├── docs/design.md                 # Règles de design du projet
 ├── public/                        # Fichiers servis tels quels (favicon…)
 ├── scripts/lint-ia.mjs            # Détecteur des règles de design
@@ -86,10 +88,10 @@ Supabase n’est **pas** connecté pour le moment. Ne jamais placer la clé `ser
 
 ## Déploiement
 
-Le workflow `.github/workflows/deploy.yml` :
+Deux workflows séparés :
 
-- sur toute branche `claude/**` et sur les pull requests : vérifications et build uniquement, **sans publication** ;
-- sur `main` (push ou lancement manuel) : build puis publication sur GitHub Pages.
+- `.github/workflows/ci.yml` : à chaque push sur `main` ou `claude/**` et à chaque pull request vers `main`, il lance les vérifications et le build. Il **ne publie jamais**.
+- `.github/workflows/deploy.yml` : publication sur GitHub Pages, **uniquement par lancement manuel** (onglet *Actions → Publication GitHub Pages → Run workflow*) et **uniquement depuis `main`**. Une publication en cours n’est jamais annulée.
 
 Pour activer la publication, une seule fois : *Settings → Pages → Build and deployment → Source : GitHub Actions*.
 

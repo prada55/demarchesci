@@ -6,9 +6,12 @@ interface Props {
   categories: Categorie[];
   /** Affiche le nombre de fiches publiées par catégorie. */
   showCount?: boolean;
+  /** Niveau du titre de chaque catégorie, selon le titre qui précède la liste. */
+  headingLevel?: 2 | 3;
 }
 
-const { categories, showCount = false } = Astro.props;
+const { categories, showCount = false, headingLevel = 3 } = Astro.props;
+const Heading = headingLevel === 2 ? 'h2' : 'h3';
 
 function libelleNombre(n: number): string {
   if (n === 0) return 'Aucune fiche publiée';
@@ -20,7 +23,7 @@ function libelleNombre(n: number): string {
   {
     categories.map((categorie) => (
       <li id={categorie.id} class="category-list__item">
-        <h3 class="category-list__name">{categorie.nom}</h3>
+        <Heading class="category-list__name">{categorie.nom}</Heading>
         <p class="category-list__desc">{categorie.description}</p>
         {showCount && (
           <p class="category-list__count">{libelleNombre(getDemarchesParCategorie(categorie.id).length)}</p>

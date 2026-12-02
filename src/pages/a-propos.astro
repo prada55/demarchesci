@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
+import { SITE } from '../config/site';
 ---
 
 <BaseLayout title="À propos" description="Présentation du projet DémarchesCI et de sa méthode de vérification.">
@@ -13,6 +14,9 @@ import PageHeader from '../components/PageHeader.astro';
         administratives en Côte d’Ivoire : à quel service s’adresser, quelles pièces préparer et dans quel ordre
         procéder.
       </p>
+
+      <h2>Une plateforme indépendante</h2>
+      <p>{SITE.independenceNotice}</p>
 
       <h2>Notre règle : citer la source</h2>
       <p>

@@ -5,6 +5,9 @@ export const SITE = {
     'DémarchesCI explique les démarches administratives en Côte d’Ivoire : étapes, pièces à fournir et administration compétente, avec la source officielle de chaque information.',
   locale: 'fr-CI',
   lang: 'fr',
+  /** Mention d’indépendance : affichée dans le pied de page et sur la page À propos. */
+  independenceNotice:
+    'DémarchesCI est une plateforme indépendante d’information et d’orientation sur les démarches administratives en Côte d’Ivoire. Elle n’est affiliée ni au gouvernement de Côte d’Ivoire ni à aucune administration publique. Les informations officielles publiées par les administrations compétentes font foi.',
 } as const;
 
 export interface NavItem {

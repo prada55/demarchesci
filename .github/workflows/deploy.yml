@@ -1,31 +1,30 @@
-name: Build et déploiement GitHub Pages
+name: Publication GitHub Pages
 
+# Publication MANUELLE uniquement (onglet Actions → « Run workflow »).
+# Aucun push ni aucune pull request ne déclenche ce workflow.
 on:
-  # Vérification (build sans publication) sur les branches de travail et les PR
-  push:
-    branches: [main, 'claude/**']
-  pull_request:
-    branches: [main]
-  # Lancement manuel depuis l'onglet Actions
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# Une publication en cours n'est jamais annulée.
 concurrency:
-  group: pages-${{ github.ref }}
-  cancel-in-progress: true
+  group: pages
+  cancel-in-progress: false
 
 jobs:
   build:
     name: Vérifications et build
+    # Publication autorisée uniquement depuis main.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Récupérer le code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Installer Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -43,15 +42,13 @@ jobs:
         run: npm run build
 
       - name: Préparer l'artefact Pages
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
   deploy:
     name: Publication sur GitHub Pages
-    # Publication UNIQUEMENT depuis la branche main
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -63,4 +60,4 @@ jobs:
     steps:
       - name: Déployer
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
