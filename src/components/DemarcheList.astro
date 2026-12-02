@@ -1,0 +1,41 @@
+---
+import type { Demarche } from '../data/types';
+import { getCategorie } from '../data/categories';
+
+interface Props {
+  demarches: Demarche[];
+}
+
+const { demarches } = Astro.props;
+---
+
+{
+  demarches.length === 0 ? (
+    <p class="muted">Aucune fiche n’est publiée pour le moment.</p>
+  ) : (
+    <ul class="demarche-list">
+      {demarches.map((d) => (
+        <li class="demarche-list__item">
+          <h3>{d.titre}</h3>
+          <p>{d.resume}</p>
+          <p class="muted">
+            {getCategorie(d.categorie)?.nom}, {d.organisme}
+          </p>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  .demarche-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .demarche-list__item {
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--color-border);
+  }
+</style>

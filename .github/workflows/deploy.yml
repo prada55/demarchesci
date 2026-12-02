@@ -1,0 +1,66 @@
+name: Build et déploiement GitHub Pages
+
+on:
+  # Vérification (build sans publication) sur les branches de travail et les PR
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+    branches: [main]
+  # Lancement manuel depuis l'onglet Actions
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Vérifications et build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Vérifier les types (astro check)
+        run: npm run check
+
+      - name: Vérifier les règles de design
+        run: npm run lint:ia
+
+      - name: Construire le site
+        run: npm run build
+
+      - name: Préparer l'artefact Pages
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    name: Publication sur GitHub Pages
+    # Publication UNIQUEMENT depuis la branche main
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Déployer
+        id: deployment
+        uses: actions/deploy-pages@v4

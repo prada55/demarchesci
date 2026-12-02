@@ -1,0 +1,64 @@
+---
+import type { Categorie } from '../data/types';
+import { getDemarchesParCategorie } from '../data/demarches';
+
+interface Props {
+  categories: Categorie[];
+  /** Affiche le nombre de fiches publiées par catégorie. */
+  showCount?: boolean;
+}
+
+const { categories, showCount = false } = Astro.props;
+
+function libelleNombre(n: number): string {
+  if (n === 0) return 'Aucune fiche publiée';
+  return n === 1 ? '1 fiche publiée' : `${n} fiches publiées`;
+}
+---
+
+<ul class="category-list">
+  {
+    categories.map((categorie) => (
+      <li id={categorie.id} class="category-list__item">
+        <h3 class="category-list__name">{categorie.nom}</h3>
+        <p class="category-list__desc">{categorie.description}</p>
+        {showCount && (
+          <p class="category-list__count">{libelleNombre(getDemarchesParCategorie(categorie.id).length)}</p>
+        )}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .category-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    column-gap: var(--space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .category-list__item {
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .category-list__name {
+    font-size: var(--step-0);
+    margin-bottom: var(--space-1);
+  }
+
+  .category-list__desc,
+  .category-list__count {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: var(--step--1);
+  }
+
+  .category-list__count {
+    margin-top: var(--space-1);
+    color: var(--color-accent-text);
+  }
+</style>
