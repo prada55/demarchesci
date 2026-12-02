@@ -1,0 +1,41 @@
+name: Vérifications
+
+# Contrôles automatiques : ce workflow ne publie JAMAIS le site.
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Vérifications et build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Vérifier les types (astro check)
+        run: npm run check
+
+      - name: Vérifier les règles de design
+        run: npm run lint:ia
+
+      - name: Construire le site
+        run: npm run build

@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Notice from '../components/Notice.astro';
+---
+
+<BaseLayout title="Contact" description="Contacter l’équipe DémarchesCI.">
+  <PageHeader title="Contact" />
+  <section class="section">
+    <div class="container">
+      <Notice label="Bientôt disponible">
+        Les moyens de contact seront publiés prochainement sur cette page.
+      </Notice>
+      <h2 class="contact-heading">Ce que vous pourrez nous signaler</h2>
+      <ul>
+        <li>une information qui vous semble inexacte ou dépassée sur une fiche ;</li>
+        <li>une démarche que vous aimeriez voir expliquée ;</li>
+        <li>une difficulté pour utiliser le site.</li>
+      </ul>
+      <p class="muted">
+        DémarchesCI ne traite aucun dossier administratif et ne peut pas effectuer de démarche à votre place. Pour toute
+        demande concernant votre situation personnelle, adressez-vous directement à l’administration compétente.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact-heading {
+    margin-top: var(--space-8);
+  }
+</style>

@@ -1,0 +1,89 @@
+---
+import { NAV_ITEMS, SITE } from '../config/site';
+import { withBase } from '../lib/url';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div>
+      <p class="site-footer__name">{SITE.name}</p>
+      <p class="site-footer__text site-footer__independence">{SITE.independenceNotice}</p>
+      <p class="site-footer__text">
+        Site en cours de construction. Les fiches publiées indiqueront toujours la source officielle consultée et la
+        date de vérification.
+      </p>
+    </div>
+    <nav aria-label="Liens de pied de page">
+      <ul class="site-footer__links">
+        {
+          NAV_ITEMS.map((item) => (
+            <li>
+              <a href={withBase(item.href)}>{item.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+  <div class="container">
+    <p class="site-footer__copy">© {year} {SITE.name}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--space-16);
+    padding-block: var(--space-8) var(--space-4);
+    background: var(--color-primary);
+    color: var(--color-primary-contrast);
+  }
+
+  .site-footer a {
+    color: var(--color-primary-contrast);
+  }
+
+  .site-footer__inner {
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  @media (min-width: 48rem) {
+    .site-footer__inner {
+      grid-template-columns: 2fr 1fr;
+    }
+  }
+
+  .site-footer__name {
+    font-weight: 800;
+    font-size: var(--step-1);
+    margin-bottom: var(--space-2);
+  }
+
+  .site-footer__text {
+    font-size: var(--step--1);
+    opacity: 0.9;
+  }
+
+  .site-footer__independence {
+    opacity: 1;
+    font-weight: 600;
+  }
+
+  .site-footer__links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .site-footer__copy {
+    max-width: none;
+    margin: var(--space-8) 0 0;
+    padding-top: var(--space-4);
+    border-top: 1px solid rgb(255 255 255 / 0.25);
+    font-size: var(--step--1);
+  }
+</style>

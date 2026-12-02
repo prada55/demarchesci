@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import DemarcheList from '../../components/DemarcheList.astro';
+import Notice from '../../components/Notice.astro';
+import { getDemarchesPubliees } from '../../data/demarches';
+import { withBase } from '../../lib/url';
+
+const demarches = getDemarchesPubliees();
+---
+
+<BaseLayout
+  title="Toutes les démarches"
+  description="Liste des démarches administratives en Côte d’Ivoire documentées sur DémarchesCI."
+>
+  <PageHeader
+    title="Toutes les démarches"
+    intro="Retrouvez ici l’ensemble des fiches publiées, chacune accompagnée de sa source officielle."
+  />
+  <section class="section">
+    <div class="container">
+      {
+        demarches.length === 0 && (
+          <Notice label="En préparation">
+            Les fiches sont en cours de vérification. Elles apparaîtront ici dès leur publication. En attendant, vous
+            pouvez consulter <a href={withBase('/categories/')}>les catégories prévues</a>.
+          </Notice>
+        )
+      }
+      {demarches.length > 0 && <DemarcheList demarches={demarches} />}
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,22 @@
+# Build
+dist/
+.astro/
+
+# Dépendances
+node_modules/
+
+# Journaux
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Variables d'environnement (ne jamais versionner de vraies clés)
+.env
+.env.*
+!.env.example
+
+# Système / éditeurs
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/

@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import CategoryList from '../../components/CategoryList.astro';
+import { CATEGORIES } from '../../data/categories';
+---
+
+<BaseLayout title="Catégories" description="Les thèmes utilisés pour classer les démarches sur DémarchesCI.">
+  <PageHeader
+    title="Catégories"
+    intro="Les démarches sont regroupées par thème. Ce classement est provisoire et sera ajusté au fil des publications."
+  />
+  <section class="section">
+    <div class="container">
+      <CategoryList categories={CATEGORIES} showCount headingLevel={2} />
+    </div>
+  </section>
+</BaseLayout>

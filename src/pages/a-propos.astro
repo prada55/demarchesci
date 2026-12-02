@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { SITE } from '../config/site';
+---
+
+<BaseLayout title="À propos" description="Présentation du projet DémarchesCI et de sa méthode de vérification.">
+  <PageHeader title="À propos de DémarchesCI" />
+  <section class="section">
+    <div class="container">
+      <h2>Le projet</h2>
+      <p>
+        DémarchesCI a pour objectif de rassembler, sur un seul site, des explications claires sur les démarches
+        administratives en Côte d’Ivoire : à quel service s’adresser, quelles pièces préparer et dans quel ordre
+        procéder.
+      </p>
+
+      <h2>Une plateforme indépendante</h2>
+      <p>{SITE.independenceNotice}</p>
+
+      <h2>Notre règle : citer la source</h2>
+      <p>
+        Chaque information publiée doit pouvoir être vérifiée. Une fiche mentionne la source officielle consultée et la
+        date de vérification. Les coûts et délais ne sont indiqués que s’ils ont été confirmés par une source officielle.
+      </p>
+      <p>
+        Les procédures peuvent changer. En cas de différence entre une fiche et l’information donnée par
+        l’administration, c’est l’administration qui fait foi.
+      </p>
+
+      <h2>Où en est le site</h2>
+      <p>
+        Le site est en construction. La structure est en place et les premières fiches sont en cours de préparation.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

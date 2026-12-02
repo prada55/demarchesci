@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CategoryList from '../components/CategoryList.astro';
+import Notice from '../components/Notice.astro';
+import { CATEGORIES } from '../data/categories';
+import { withBase } from '../lib/url';
+---
+
+<BaseLayout>
+  <section class="hero">
+    <div class="container">
+      <h1>Les démarches administratives en Côte d’Ivoire, expliquées étape par étape</h1>
+      <p class="lead">
+        Pour chaque démarche, DémarchesCI indique l’administration compétente, les pièces à fournir et les étapes à
+        suivre, avec un lien vers la source officielle et la date de la dernière vérification.
+      </p>
+      <div class="button-group">
+        <a class="button button--primary" href={withBase('/demarches/')}>Voir toutes les démarches</a>
+        <a class="button button--secondary" href={withBase('/categories/')}>Parcourir les catégories</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <Notice label="Site en construction">
+        Les premières fiches sont en cours de rédaction et de vérification. Aucune fiche n’est encore publiée.
+      </Notice>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="titre-categories">
+    <div class="container">
+      <h2 id="titre-categories">Les démarches seront classées par thème</h2>
+      <p class="muted">Ce classement est provisoire et pourra évoluer avec les premières fiches.</p>
+      <CategoryList categories={CATEGORIES} />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="titre-methode">
+    <div class="container method">
+      <h2 id="titre-methode">Comment une fiche est préparée</h2>
+      <div>
+        <p>
+          Une fiche n’est publiée qu’après vérification auprès d’une source officielle : site d’une administration,
+          texte réglementaire ou information obtenue directement auprès du service concerné.
+        </p>
+        <p>
+          Chaque fiche affiche la source utilisée et la date à laquelle elle a été consultée. Lorsqu’un coût ou un délai
+          n’a pas pu être confirmé, il n’est pas indiqué.
+        </p>
+        <p>
+          <a href={withBase('/a-propos/')}>En savoir plus sur le projet</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding-block: var(--space-12);
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .hero h1 {
+    max-width: 24ch;
+  }
+
+  .hero .lead {
+    margin-bottom: var(--space-8);
+  }
+
+  @media (min-width: 48rem) {
+    .hero {
+      padding-block: var(--space-16);
+    }
+
+    .method {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: var(--space-8);
+    }
+  }
+</style>
