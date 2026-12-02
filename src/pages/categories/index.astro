@@ -3,6 +3,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import CategoryList from '../../components/CategoryList.astro';
 import { CATEGORIES } from '../../data/categories';
+import { compterParCategorie } from '../../data/demarches';
+
+const comptes = await compterParCategorie();
 ---
 
 <BaseLayout title="Catégories" description="Les thèmes utilisés pour classer les démarches sur DémarchesCI.">
@@ -12,7 +15,7 @@ import { CATEGORIES } from '../../data/categories';
   />
   <section class="section">
     <div class="container">
-      <CategoryList categories={CATEGORIES} showCount headingLevel={2} />
+      <CategoryList categories={CATEGORIES} comptes={comptes} headingLevel={2} />
     </div>
   </section>
 </BaseLayout>

@@ -1,0 +1,72 @@
+---
+/**
+ * Affiche une information (frais ou délai) UNIQUEMENT si elle est vérifiée.
+ * Sinon, aucune valeur n'est affichée : l'usager est renvoyé vers l'organisme.
+ */
+import type { Delai, Frais, SourceOfficielle } from '../../data/types';
+import { formaterDate, formaterMontantXOF } from '../../lib/format';
+import RefsSources from './RefsSources.astro';
+
+type InfoProps =
+  | { type: 'frais'; info: Frais; sources: SourceOfficielle[]; organisme: string }
+  | { type: 'delai'; info: Delai; sources: SourceOfficielle[]; organisme: string };
+
+type Props = InfoProps;
+
+const props = Astro.props;
+const { sources, organisme } = props;
+---
+
+{
+  props.info.statut === 'non-verifie' ? (
+    <p class="non-verifie">
+      <strong>Information non vérifiée par DémarchesCI.</strong> Renseignez-vous auprès de {organisme}.
+    </p>
+  ) : (
+    <div>
+      {props.type === 'frais' && props.info.statut === 'verifie' && (
+        <ul class="montants">
+          {props.info.valeur.map((m) => (
+            <li>
+              <span class="montants__libelle">{m.libelle} :</span>{' '}
+              <strong>{m.montant === 0 ? 'gratuit' : formaterMontantXOF(m.montant)}</strong>
+              {m.conditions && <span class="muted"> ({m.conditions})</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {props.type === 'delai' && props.info.statut === 'verifie' && (
+        <p class="delai">
+          <strong>{props.info.valeur.texte}</strong>
+          {props.info.valeur.conditions && <span class="muted"> ({props.info.valeur.conditions})</span>}
+        </p>
+      )}
+      <p class="verifie-le">Information vérifiée le {formaterDate(props.info.verifieLe)}.</p>
+      <RefsSources refs={props.info.sources} sources={sources} />
+    </div>
+  )
+}
+
+<style>
+  .non-verifie {
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    margin: 0;
+  }
+
+  .montants {
+    margin: 0 0 var(--space-2);
+    padding-left: var(--space-6);
+  }
+
+  .delai {
+    margin-bottom: var(--space-2);
+  }
+
+  .verifie-le {
+    margin: 0;
+    font-size: var(--step--1);
+    color: var(--color-muted);
+  }
+</style>

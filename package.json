@@ -13,13 +13,20 @@
     "preview": "astro preview",
     "check": "astro check",
     "astro": "astro",
-    "lint:ia": "node scripts/lint-ia.mjs src public"
+    "lint:ia": "node scripts/lint-ia.mjs src public",
+    "build:test": "node scripts/build-test.mjs",
+    "verify:prod": "node scripts/verifier-build-production.mjs dist",
+    "test": "npm run test:schema && npm run build:test && npm run test:fiche && npm run test:garde-fou",
+    "test:schema": "node scripts/tests/tester-schema.mjs",
+    "test:fiche": "node scripts/tests/verifier-build-test.mjs",
+    "test:garde-fou": "node scripts/tests/tester-garde-fou.mjs"
   },
   "dependencies": {
     "astro": "^7.4.14"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@types/node": "^22.20.7",
     "typescript": "^6.0.3"
   }
 }

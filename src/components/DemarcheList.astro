@@ -1,12 +1,17 @@
 ---
-import type { Demarche } from '../data/types';
+import type { FicheDemarche } from '../data/types';
 import { getCategorie } from '../data/categories';
+import { getOrganisme } from '../data/referentiels';
+import { withBase } from '../lib/url';
 
 interface Props {
-  demarches: Demarche[];
+  demarches: FicheDemarche[];
+  /** Niveau du titre de chaque fiche, selon le titre qui précède la liste. */
+  headingLevel?: 2 | 3;
 }
 
-const { demarches } = Astro.props;
+const { demarches, headingLevel = 3 } = Astro.props;
+const Heading = headingLevel === 2 ? 'h2' : 'h3';
 ---
 
 {
@@ -14,12 +19,14 @@ const { demarches } = Astro.props;
     <p class="muted">Aucune fiche n’est publiée pour le moment.</p>
   ) : (
     <ul class="demarche-list">
-      {demarches.map((d) => (
+      {demarches.map(({ id, data }) => (
         <li class="demarche-list__item">
-          <h3>{d.titre}</h3>
-          <p>{d.resume}</p>
+          <Heading class="demarche-list__titre">
+            <a href={withBase(`/demarches/${id}/`)}>{data.titre}</a>
+          </Heading>
+          <p>{data.resume}</p>
           <p class="muted">
-            {getCategorie(d.categorie)?.nom}, {d.organisme}
+            {getCategorie(data.categorie)?.nom}, {getOrganisme(data.organisme.id)?.nom}
           </p>
         </li>
       ))}
@@ -37,5 +44,14 @@ const { demarches } = Astro.props;
   .demarche-list__item {
     padding-block: var(--space-4);
     border-top: 1px solid var(--color-border);
+  }
+
+  .demarche-list__titre {
+    font-size: var(--step-1);
+    margin-bottom: var(--space-2);
+  }
+
+  .demarche-list__item p {
+    margin-bottom: var(--space-1);
   }
 </style>

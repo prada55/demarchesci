@@ -27,6 +27,9 @@ npm run dev        # http://localhost:4321/demarchesci/
 | `npm run check`   | Vérification TypeScript et Astro                             |
 | `npm run lint:ia` | Vérifie les règles de design (voir `docs/design.md`)         |
 | `npm run build`   | Génère le site statique dans `dist/`                         |
+| `npm run verify:prod` | Garde-fou : échoue si un contenu de test est dans `dist/` |
+| `npm test`        | Tests du schéma, build de test et contrôle du garde-fou      |
+| `npm run build:test` | Build de test avec la fiche fictive, dans `dist-test/`    |
 | `npm run preview` | Sert le contenu de `dist/` en local                          |
 
 ## Organisation du code
@@ -36,22 +39,38 @@ npm run dev        # http://localhost:4321/demarchesci/
 ├── .github/workflows/
 │   ├── ci.yml                     # Vérifications + build (ne publie jamais)
 │   └── deploy.yml                 # Publication Pages, manuelle, depuis main
-├── docs/design.md                 # Règles de design du projet
+├── docs/
+│   ├── design.md                  # Règles de design du projet
+│   ├── contenu.md                 # Rédiger et vérifier une fiche
+│   └── modele-fiche.yaml          # Modèle de fiche (champs vides)
 ├── public/                        # Fichiers servis tels quels (favicon…)
-├── scripts/lint-ia.mjs            # Détecteur des règles de design
+├── scripts/
+│   ├── lint-ia.mjs                # Détecteur des règles de design
+│   ├── build-test.mjs             # Build de test (fiches fictives)
+│   ├── verifier-build-production.mjs  # Garde-fou de production
+│   └── tests/                     # Tests du schéma, du rendu et du garde-fou
 ├── src/
 │   ├── components/                # Header, Footer, PageHeader, Notice, listes
+│   │   └── fiche/                 # Composants de la page d'une fiche
+│   ├── content/demarches/         # Une fiche par fichier <slug>.yaml
+│   ├── content.config.ts          # Collection « demarches »
 │   ├── config/site.ts             # Nom du site, textes de base, navigation
 │   ├── data/
-│   │   ├── types.ts               # Modèle de données (Demarche, Categorie, Source…)
+│   │   ├── types.ts               # Types (déduits du schéma)
 │   │   ├── categories.ts          # Classement thématique provisoire
-│   │   └── demarches.ts           # Fiches (vide tant que rien n’est vérifié)
+│   │   ├── demarches.ts           # Accès aux fiches publiées
+│   │   ├── organismes.ts          # Référentiel des organismes (vide)
+│   │   ├── sources-autorisees.ts  # Domaines officiels autorisés (vide)
+│   │   └── referentiels.ts        # Référentiels selon le mode (production / test)
 │   ├── layouts/BaseLayout.astro   # Squelette HTML commun, SEO de base
 │   ├── lib/
+│   │   ├── schema-demarche.ts     # Schéma de validation des fiches
+│   │   ├── format.ts              # Dates et montants en français
 │   │   ├── url.ts                 # withBase() : liens compatibles /demarchesci/
 │   │   └── supabase.ts            # Lecture de la config Supabase (aucune connexion)
 │   ├── pages/                     # Une route par fichier
 │   └── styles/global.css          # Variables de design et styles de base
+├── tests/fixtures/                # Fiche et référentiels FICTIFS (tests uniquement)
 ├── astro.config.mjs               # site + base « /demarchesci »
 └── .env.example                   # Modèle des variables d’environnement
 ```
@@ -69,11 +88,24 @@ import { withBase } from '../lib/url';
 
 ## Ajouter une démarche
 
-Le modèle est défini dans `src/data/types.ts`. Règles à respecter :
+Une fiche = un fichier `src/content/demarches/<slug>.yaml`, publié à l’adresse `/demarchesci/demarches/<slug>/`.
 
-1. Aucune information sans **source officielle** (`sources` contient au moins une entrée, avec URL et date de consultation).
-2. Un coût ou un délai non confirmé reste à `null` : il n’est pas affiché.
-3. Seules les fiches au statut `publie` qui ont au moins une source apparaissent sur le site (`getDemarchesPubliees()`).
+1. Copier `docs/modele-fiche.yaml` et suivre `docs/contenu.md`.
+2. Le schéma (`src/lib/schema-demarche.ts`) fait échouer le build si une information n’est pas sourcée, si une source n’est pas sur un domaine autorisé, ou si un frais ou un délai est affiché sans vérification.
+3. Seules les fiches au statut `publie` génèrent une page.
+
+### Fiche fictive de test
+
+`tests/fixtures/demarches/fictif-exemple-test.yaml` est **fictive** et sert uniquement aux tests :
+
+- elle n’est chargée que par `npm run build:test` (dossier `dist-test/`, jamais publié) ;
+- le schéma la refuse hors mode test ;
+- `npm run verify:prod` fait échouer tout build qui en contiendrait une trace (lancé en CI et avant chaque publication).
+
+## Sitemap et robots.txt
+
+- `sitemap.xml` est généré au build (`src/pages/sitemap.xml.ts`) : pages fixes et fiches publiées, sans la 404 ni les fiches fictives. Adresse : `https://prada55.github.io/demarchesci/sitemap.xml`.
+- **`robots.txt` n’est pas créé** : les robots ne lisent ce fichier qu’à la racine du domaine (`https://prada55.github.io/robots.txt`), que ce dépôt ne contrôle pas. Un fichier sous `/demarchesci/` serait ignoré. Il pourra être ajouté avec un nom de domaine dédié. En attendant, le sitemap peut être déclaré directement dans les outils des moteurs de recherche.
 
 ## Variables d’environnement
 

@@ -1,16 +1,15 @@
 ---
-import type { Categorie } from '../data/types';
-import { getDemarchesParCategorie } from '../data/demarches';
+import type { Categorie, CategorieId } from '../data/types';
 
 interface Props {
   categories: Categorie[];
-  /** Affiche le nombre de fiches publiées par catégorie. */
-  showCount?: boolean;
+  /** Nombre de fiches publiées par catégorie ; s'il est fourni, il est affiché. */
+  comptes?: Partial<Record<CategorieId, number>>;
   /** Niveau du titre de chaque catégorie, selon le titre qui précède la liste. */
   headingLevel?: 2 | 3;
 }
 
-const { categories, showCount = false, headingLevel = 3 } = Astro.props;
+const { categories, comptes, headingLevel = 3 } = Astro.props;
 const Heading = headingLevel === 2 ? 'h2' : 'h3';
 
 function libelleNombre(n: number): string {
@@ -25,9 +24,7 @@ function libelleNombre(n: number): string {
       <li id={categorie.id} class="category-list__item">
         <Heading class="category-list__name">{categorie.nom}</Heading>
         <p class="category-list__desc">{categorie.description}</p>
-        {showCount && (
-          <p class="category-list__count">{libelleNombre(getDemarchesParCategorie(categorie.id).length)}</p>
-        )}
+        {comptes && <p class="category-list__count">{libelleNombre(comptes[categorie.id] ?? 0)}</p>}
       </li>
     ))
   }

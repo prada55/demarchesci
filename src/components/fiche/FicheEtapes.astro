@@ -1,0 +1,48 @@
+---
+import type { Etape, SourceOfficielle } from '../../data/types';
+import RefsSources from './RefsSources.astro';
+
+interface Props {
+  etapes: Etape[];
+  sources: SourceOfficielle[];
+}
+
+const { etapes, sources } = Astro.props;
+---
+
+<ol class="etapes">
+  {
+    etapes.map((etape) => (
+      <li class="etapes__item">
+        <h3 class="etapes__titre">{etape.titre}</h3>
+        <p class="etapes__description">{etape.description}</p>
+        <RefsSources refs={etape.sources} sources={sources} />
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .etapes {
+    margin: 0;
+    padding-left: var(--space-6);
+  }
+
+  .etapes__item {
+    padding-block: var(--space-3);
+  }
+
+  .etapes__item::marker {
+    font-weight: 700;
+    color: var(--color-primary);
+  }
+
+  .etapes__titre {
+    font-size: var(--step-0);
+    margin-bottom: var(--space-1);
+  }
+
+  .etapes__description {
+    margin: 0;
+  }
+</style>

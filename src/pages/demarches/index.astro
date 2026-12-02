@@ -6,7 +6,7 @@ import Notice from '../../components/Notice.astro';
 import { getDemarchesPubliees } from '../../data/demarches';
 import { withBase } from '../../lib/url';
 
-const demarches = getDemarchesPubliees();
+const demarches = await getDemarchesPubliees();
 ---
 
 <BaseLayout
@@ -27,7 +27,7 @@ const demarches = getDemarchesPubliees();
           </Notice>
         )
       }
-      {demarches.length > 0 && <DemarcheList demarches={demarches} />}
+      {demarches.length > 0 && <DemarcheList demarches={demarches} headingLevel={2} />}
     </div>
   </section>
 </BaseLayout>

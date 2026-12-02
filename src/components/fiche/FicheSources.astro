@@ -1,0 +1,56 @@
+---
+import type { SourceOfficielle } from '../../data/types';
+import { formaterDate } from '../../lib/format';
+
+interface Props {
+  sources: SourceOfficielle[];
+}
+
+const { sources } = Astro.props;
+const LIBELLE_TYPE = {
+  'site-officiel': 'Site officiel',
+  'texte-reglementaire': 'Texte réglementaire',
+  'document-officiel': 'Document officiel',
+} as const;
+---
+
+<ul class="sources">
+  {
+    sources.map((s) => (
+      <li id={`source-${s.id}`} class="sources__item" tabindex="-1">
+        <p class="sources__titre">
+          <a href={s.url} rel="noopener noreferrer external">
+            {s.titre}
+          </a>{' '}
+          <span class="muted">(site externe)</span>
+        </p>
+        <p class="sources__meta">
+          {LIBELLE_TYPE[s.type]}, {s.organisme}. Consulté le {formaterDate(s.consulteeLe)}.
+        </p>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .sources {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sources__item {
+    padding-block: var(--space-3);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .sources__titre,
+  .sources__meta {
+    margin: 0;
+  }
+
+  .sources__meta {
+    font-size: var(--step--1);
+    color: var(--color-muted);
+  }
+</style>

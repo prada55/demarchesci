@@ -1,0 +1,34 @@
+---
+import type { SourceOfficielle } from '../../data/types';
+
+interface Props {
+  /** Identifiants des sources citées. */
+  refs: string[];
+  sources: SourceOfficielle[];
+}
+
+const { refs, sources } = Astro.props;
+const citees = refs
+  .map((id) => sources.find((s) => s.id === id))
+  .filter((s): s is SourceOfficielle => s !== undefined);
+---
+
+<p class="refs">
+  {citees.length > 1 ? 'Sources' : 'Source'} :{' '}
+  {
+    citees.map((s, i) => (
+      <>
+        {i > 0 && ', '}
+        <a href={`#source-${s.id}`}>{s.titre}</a>
+      </>
+    ))
+  }
+</p>
+
+<style>
+  .refs {
+    margin: var(--space-1) 0 0;
+    font-size: var(--step--1);
+    color: var(--color-muted);
+  }
+</style>
