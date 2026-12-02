@@ -1,0 +1,82 @@
+# ---------------------------------------------------------------
+# MODÈLE DE FICHE — à copier dans src/content/demarches/<slug>.yaml
+# Le nom du fichier devient l'adresse de la page : choisir un slug
+# court, en minuscules et tirets, qui ne changera plus.
+# Règles complètes : docs/contenu.md
+#
+# Toute information doit venir d'une source officielle déclarée
+# dans « sources ». Ne rien remplir de mémoire.
+# ---------------------------------------------------------------
+
+titre: ""
+# 160 caractères maximum ; sert aussi de description pour les moteurs de recherche.
+resume: ""
+# Paragraphes séparés par une ligne vide.
+description: |
+
+# Une des catégories de src/data/categories.ts (ex. : etat-civil).
+categorie:
+
+organisme:
+  # Identifiant d'un organisme de src/data/organismes.ts.
+  id:
+  # Service précis, si la source l'indique (facultatif).
+  # service: ""
+
+# Publics concernés, d'après la source (facultatif).
+publicConcerne: []
+
+# Chaque document cite au moins une source (identifiants de « sources »).
+# exigence : obligatoire | selon-situation — telle qu'indiquée par la source.
+documents:
+  - libelle: ""
+    exigence:
+    # precision: ""
+    sources: []
+
+# Dans l'ordre où l'usager doit les accomplir. Chaque étape cite au moins une source.
+etapes:
+  - titre: ""
+    description: ""
+    sources: []
+
+# Frais : « non-verifie » tant qu'aucune source officielle ne les confirme.
+# Une fois vérifiés :
+#   statut: verifie
+#   valeur:
+#     - libelle: ""
+#       montant:        # nombre entier en francs CFA ; 0 = gratuit (à sourcer aussi)
+#       devise: XOF
+#       # conditions: ""
+#   sources: []
+#   verifieLe: AAAA-MM-JJ
+frais:
+  statut: non-verifie
+
+# Délai : même règle que les frais.
+# Une fois vérifié :
+#   statut: verifie
+#   valeur:
+#     texte: ""
+#     # conditions: ""
+#   sources: []
+#   verifieLe: AAAA-MM-JJ
+delai:
+  statut: non-verifie
+
+# Sources officielles. Pour publier : https et domaine présent dans
+# src/data/sources-autorisees.ts.
+# type : site-officiel | texte-reglementaire | document-officiel
+sources:
+  - id:
+    titre: ""
+    organisme: ""
+    type:
+    url: ""
+    consulteeLe: AAAA-MM-JJ
+
+# brouillon | en-verification | publie
+# Seul « publie » génère une page. Passage à « publie » après validation éditoriale.
+statut: brouillon
+derniereVerification: AAAA-MM-JJ
+motsCles: []

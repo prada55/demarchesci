@@ -38,8 +38,13 @@ jobs:
       - name: Vérifier les règles de design
         run: npm run lint:ia
 
-      - name: Construire le site
+      - name: Construire le site (production)
         run: npm run build
+        env:
+          DEMARCHESCI_FIXTURES: ''
+
+      - name: Garde-fou - aucun contenu de test dans le build publié
+        run: npm run verify:prod
 
       - name: Préparer l'artefact Pages
         uses: actions/upload-pages-artifact@v5

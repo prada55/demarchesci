@@ -1,5 +1,8 @@
 # Build
 dist/
+dist-test/
+.tmp-tests/
+src/content/demarches/zz-test-temporaire.yaml
 .astro/
 
 # Dépendances

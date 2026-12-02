@@ -37,5 +37,11 @@ jobs:
       - name: Vérifier les règles de design
         run: npm run lint:ia
 
-      - name: Construire le site
+      - name: Construire le site (production)
         run: npm run build
+
+      - name: Garde-fou - aucun contenu de test dans le build de production
+        run: npm run verify:prod
+
+      - name: Tests (schéma, fiche fictive, garde-fou)
+        run: npm test

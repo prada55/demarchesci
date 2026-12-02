@@ -1,19 +1,28 @@
-import type { CategorieId, Demarche } from './types';
+import { getCollection } from 'astro:content';
+import type { CategorieId, FicheDemarche } from './types';
 
 /**
- * Liste des démarches.
+ * Accès aux fiches de démarches (collection `demarches`).
  *
- * VOLONTAIREMENT VIDE : aucune démarche n'est publiée tant que son contenu
- * (étapes, pièces, coûts, délais) n'a pas été vérifié auprès d'une source
- * officielle. À terme, ces données proviendront de Supabase.
+ * Seules les fiches au statut « publie » sont exposées au site : les
+ * brouillons et fiches en vérification ne génèrent aucune page.
+ * À terme, le chargeur de la collection pourra lire Supabase sans
+ * changer ces fonctions.
  */
-export const DEMARCHES: Demarche[] = [];
-
-/** Démarches publiables : statut « publie » et au moins une source. */
-export function getDemarchesPubliees(): Demarche[] {
-  return DEMARCHES.filter((d) => d.statut === 'publie' && d.sources.length > 0);
+export async function getDemarchesPubliees(): Promise<FicheDemarche[]> {
+  const fiches = await getCollection('demarches', ({ data }) => data.statut === 'publie');
+  return fiches.sort((a, b) => a.data.titre.localeCompare(b.data.titre, 'fr'));
 }
 
-export function getDemarchesParCategorie(id: CategorieId): Demarche[] {
-  return getDemarchesPubliees().filter((d) => d.categorie === id);
+export async function getDemarchesParCategorie(id: CategorieId): Promise<FicheDemarche[]> {
+  return (await getDemarchesPubliees()).filter((f) => f.data.categorie === id);
+}
+
+/** Nombre de fiches publiées par catégorie. */
+export async function compterParCategorie(): Promise<Partial<Record<CategorieId, number>>> {
+  const comptes: Partial<Record<CategorieId, number>> = {};
+  for (const f of await getDemarchesPubliees()) {
+    comptes[f.data.categorie] = (comptes[f.data.categorie] ?? 0) + 1;
+  }
+  return comptes;
 }

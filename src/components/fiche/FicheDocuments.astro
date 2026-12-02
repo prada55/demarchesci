@@ -1,0 +1,60 @@
+---
+import type { DocumentRequis, SourceOfficielle } from '../../data/types';
+import RefsSources from './RefsSources.astro';
+
+interface Props {
+  documents: DocumentRequis[];
+  sources: SourceOfficielle[];
+}
+
+const { documents, sources } = Astro.props;
+const LIBELLE_EXIGENCE = {
+  obligatoire: 'Obligatoire',
+  'selon-situation': 'Selon votre situation',
+} as const;
+---
+
+{
+  documents.length === 0 ? (
+    <p class="muted">Aucun document n’est indiqué pour cette démarche.</p>
+  ) : (
+    <ul class="documents">
+      {documents.map((doc) => (
+        <li class="documents__item">
+          <p class="documents__libelle">
+            {doc.libelle} <span class="documents__exigence">({LIBELLE_EXIGENCE[doc.exigence]})</span>
+          </p>
+          {doc.precision && <p class="documents__precision">{doc.precision}</p>}
+          <RefsSources refs={doc.sources} sources={sources} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  .documents {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .documents__item {
+    padding-block: var(--space-3);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .documents__libelle,
+  .documents__precision {
+    margin: 0;
+  }
+
+  .documents__libelle {
+    font-weight: 600;
+  }
+
+  .documents__exigence {
+    font-weight: 400;
+    color: var(--color-muted);
+  }
+</style>

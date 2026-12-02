@@ -1,0 +1,61 @@
+# ---------------------------------------------------------------
+# FICHE FICTIVE — RÉSERVÉE AUX TESTS (npm run build:test)
+# Ne décrit AUCUNE démarche réelle. Jamais chargée en production :
+# le build de production échoue si elle apparaît (npm run verify:prod).
+# Domaine « example.org » : réservé à la documentation (RFC 2606).
+# ---------------------------------------------------------------
+fictif: true
+titre: "[FICTIF – TEST] Démarche d’exemple pour les tests"
+resume: "Fiche fictive servant uniquement à tester l’affichage d’une fiche. Elle ne décrit aucune démarche réelle."
+description: |
+  Cette fiche est fictive. Elle permet de vérifier l’affichage de chaque rubrique d’une fiche : documents, étapes, frais, délai et sources.
+
+  Aucune des informations ci-dessous ne correspond à une démarche existante.
+categorie: etat-civil
+organisme:
+  id: fictif-organisme-test
+  service: "[FICTIF] Service de test"
+publicConcerne:
+  - "[FICTIF] Public de test"
+documents:
+  - libelle: "[FICTIF] Document de test obligatoire"
+    exigence: obligatoire
+    sources: [fictif-source-a]
+  - libelle: "[FICTIF] Document de test selon la situation"
+    exigence: selon-situation
+    precision: "[FICTIF] Précision de test."
+    sources: [fictif-source-a, fictif-source-b]
+etapes:
+  - titre: "[FICTIF] Première étape de test"
+    description: "[FICTIF] Description de la première étape de test."
+    sources: [fictif-source-a]
+  - titre: "[FICTIF] Deuxième étape de test"
+    description: "[FICTIF] Description de la deuxième étape de test."
+    sources: [fictif-source-b]
+frais:
+  statut: verifie
+  valeur:
+    - libelle: "[FICTIF] Montant de test"
+      montant: 1234
+      devise: XOF
+      conditions: "[FICTIF] condition de test"
+  sources: [fictif-source-b]
+  verifieLe: "2026-01-15"
+delai:
+  statut: non-verifie
+sources:
+  - id: fictif-source-a
+    titre: "[FICTIF] Source de test A"
+    organisme: "[FICTIF] Organisme de test"
+    type: site-officiel
+    url: "https://example.org/fictif/source-a"
+    consulteeLe: "2026-01-10"
+  - id: fictif-source-b
+    titre: "[FICTIF] Source de test B"
+    organisme: "[FICTIF] Organisme de test"
+    type: document-officiel
+    url: "https://example.org/fictif/source-b"
+    consulteeLe: "2026-01-15"
+statut: publie
+derniereVerification: "2026-01-15"
+motsCles: ["[FICTIF] test"]

@@ -1,5 +1,19 @@
 import type { Categorie, CategorieId } from './types';
 
+/** Identifiants des catégories (utilisés par le schéma des fiches). */
+export const CATEGORIE_IDS = [
+  'etat-civil',
+  'identite-voyage',
+  'education',
+  'emploi-travail',
+  'entreprise',
+  'foncier-logement',
+  'justice',
+  'sante-social',
+  'transport',
+  'fiscalite',
+] as const;
+
 /**
  * Classement thématique PROVISOIRE servant à organiser le site.
  * Ces catégories ne décrivent aucune procédure officielle ;

@@ -1,0 +1,214 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FilAriane from '../../components/fiche/FilAriane.astro';
+import FicheDocuments from '../../components/fiche/FicheDocuments.astro';
+import FicheEtapes from '../../components/fiche/FicheEtapes.astro';
+import FicheSources from '../../components/fiche/FicheSources.astro';
+import InfoVerifiee from '../../components/fiche/InfoVerifiee.astro';
+import { getDemarchesPubliees } from '../../data/demarches';
+import { getCategorie } from '../../data/categories';
+import { getOrganisme } from '../../data/referentiels';
+import type { FicheDemarche } from '../../data/types';
+import { formaterDate } from '../../lib/format';
+import { withBase } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const fiches = await getDemarchesPubliees();
+  return fiches.map((fiche) => ({ params: { slug: fiche.id }, props: { fiche } }));
+}
+
+interface Props {
+  fiche: FicheDemarche;
+}
+
+const { fiche } = Astro.props;
+const d = fiche.data;
+
+// Le schéma garantit qu'une fiche publiée cite un organisme du référentiel.
+const organisme = getOrganisme(d.organisme.id);
+if (!organisme) throw new Error(`Organisme introuvable pour la fiche « ${fiche.id} » : ${d.organisme.id}`);
+const nomOrganisme = organisme.sigle ? `${organisme.nom} (${organisme.sigle})` : organisme.nom;
+const categorie = getCategorie(d.categorie);
+
+const filAriane = [
+  { libelle: 'Accueil', href: withBase('/') },
+  { libelle: 'Toutes les démarches', href: withBase('/demarches/') },
+  ...(categorie ? [{ libelle: categorie.nom, href: withBase(`/categories/#${categorie.id}`) }] : []),
+  { libelle: d.titre },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: filAriane.map((e, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: e.libelle,
+    ...(e.href ? { item: new URL(e.href, Astro.site).href } : {}),
+  })),
+};
+
+const paragraphes = d.description.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+---
+
+<BaseLayout title={d.titre} description={d.resume} noindex={d.fictif}>
+  {!d.fictif && <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+
+  {
+    d.fictif && (
+      <div class="bandeau-fictif" role="note" data-fiche-fictive>
+        <div class="container">
+          <p>
+            <strong>Fiche fictive de test.</strong> Cette page ne décrit aucune démarche réelle et n’existe que dans
+            l’environnement de test.
+          </p>
+        </div>
+      </div>
+    )
+  }
+
+  <div class="fiche-entete">
+    <div class="container">
+      <FilAriane elements={filAriane} />
+      <h1>{d.titre}</h1>
+      <p class="lead">{d.resume}</p>
+      <p class="fiche-entete__verification">
+        Dernière vérification le <time datetime={d.derniereVerification}>{formaterDate(d.derniereVerification)}</time>.
+      </p>
+    </div>
+  </div>
+
+  <div class="container fiche">
+    <section aria-labelledby="titre-en-bref">
+      <h2 id="titre-en-bref">En bref</h2>
+      <dl class="en-bref">
+        <div>
+          <dt>Organisme compétent</dt>
+          <dd>{nomOrganisme}{d.organisme.service && <>, {d.organisme.service}</>}</dd>
+        </div>
+        {
+          d.publicConcerne.length > 0 && (
+            <div>
+              <dt>Qui est concerné</dt>
+              <dd>
+                <ul>
+                  {d.publicConcerne.map((p) => (
+                    <li>{p}</li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          )
+        }
+        {
+          categorie && (
+            <div>
+              <dt>Catégorie</dt>
+              <dd>
+                <a href={withBase(`/categories/#${categorie.id}`)}>{categorie.nom}</a>
+              </dd>
+            </div>
+          )
+        }
+      </dl>
+    </section>
+
+    <section aria-labelledby="titre-description">
+      <h2 id="titre-description">Description</h2>
+      {paragraphes.map((p) => <p>{p}</p>)}
+    </section>
+
+    <section aria-labelledby="titre-documents">
+      <h2 id="titre-documents">Documents à fournir</h2>
+      <FicheDocuments documents={d.documents} sources={d.sources} />
+    </section>
+
+    <section aria-labelledby="titre-etapes">
+      <h2 id="titre-etapes">Étapes</h2>
+      <FicheEtapes etapes={d.etapes} sources={d.sources} />
+    </section>
+
+    <section aria-labelledby="titre-frais">
+      <h2 id="titre-frais">Frais</h2>
+      <InfoVerifiee type="frais" info={d.frais} sources={d.sources} organisme={nomOrganisme} />
+    </section>
+
+    <section aria-labelledby="titre-delai">
+      <h2 id="titre-delai">Délai</h2>
+      <InfoVerifiee type="delai" info={d.delai} sources={d.sources} organisme={nomOrganisme} />
+    </section>
+
+    <section aria-labelledby="titre-sources">
+      <h2 id="titre-sources">Sources officielles</h2>
+      <FicheSources sources={d.sources} />
+    </section>
+
+    <section aria-labelledby="titre-erreur">
+      <h2 id="titre-erreur">Une information vous semble inexacte ?</h2>
+      <p>
+        Les procédures peuvent changer. En cas de différence, l’information publiée par l’administration compétente
+        fait foi. <a href={withBase('/contact/')}>Signaler une erreur</a>
+      </p>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .bandeau-fictif {
+    padding-block: var(--space-3);
+    background: var(--color-notice-bg);
+    color: var(--color-notice-text);
+  }
+
+  .bandeau-fictif p {
+    margin: 0;
+    max-width: none;
+  }
+
+  .fiche-entete {
+    padding-block: var(--space-8);
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .fiche-entete h1 {
+    max-width: 32ch;
+  }
+
+  .fiche-entete .lead {
+    margin-bottom: var(--space-2);
+  }
+
+  .fiche-entete__verification {
+    margin: 0;
+    font-size: var(--step--1);
+    color: var(--color-muted);
+  }
+
+  .fiche {
+    max-width: 52rem;
+  }
+
+  .fiche section {
+    padding-top: var(--space-8);
+  }
+
+  .en-bref {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .en-bref dt {
+    font-weight: 600;
+  }
+
+  .en-bref dd {
+    margin: 0;
+  }
+
+  .en-bref ul {
+    margin: 0;
+    padding-left: var(--space-6);
+  }
+</style>
