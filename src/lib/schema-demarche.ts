@@ -5,15 +5,26 @@
  * Règles principales :
  *  - chaque document, étape, frais et délai cite au moins une source de la fiche ;
  *  - frais et délai sont soit « verifie » (valeur + sources + date), soit « non-verifie » ;
- *  - une fiche publiée cite un organisme du référentiel et uniquement des
- *    sources https appartenant à un domaine autorisé ;
+ *  - une fiche publiée cite un organisme du registre vérifié depuis moins de 6 mois ;
+ *  - chaque source d'une fiche publiée est en https (port standard), sur un hôte
+ *    EXACT du registre vérifié depuis moins de 6 mois, et son organisme est le
+ *    propriétaire de ce domaine ;
  *  - aucune date dans le futur ;
+ *  - une fiche publiée vérifiée il y a plus de 6 mois déclenche une alerte ;
  *  - une fiche fictive est interdite hors mode test.
  */
 import { z } from 'astro/zod';
 import { CATEGORIE_IDS } from '../data/categories';
-import { estUrlAutorisee, type DomaineAutorise } from '../data/sources-autorisees';
+import type { DomaineAutorise } from '../data/sources-autorisees';
 import type { Organisme } from '../data/organismes';
+import {
+  analyserUrlSource,
+  dateExpiration,
+  domainesEnVigueur,
+  DUREE_VALIDITE_MOIS,
+  estExpire,
+  organismesEnVigueur,
+} from './registres';
 
 export const MARQUEUR_FICTIF = '[FICTIF';
 
@@ -25,7 +36,8 @@ const referencesSources = z.array(identifiant).min(1, 'au moins une source doit 
 const source = z.object({
   id: identifiant,
   titre: texte,
-  organisme: texte,
+  /** Organisme émetteur de la source (identifiant du registre des organismes). */
+  organismeId: identifiant,
   type: z.enum(['site-officiel', 'texte-reglementaire', 'document-officiel']),
   url: z.url(),
   consulteeLe: dateISO,
@@ -56,11 +68,17 @@ export interface OptionsSchema {
   modeTest: boolean;
   domaines: DomaineAutorise[];
   organismes: Organisme[];
-  /** Date de référence pour refuser les dates futures (AAAA-MM-JJ). */
+  /** Date de référence : dates futures et validité de 6 mois (AAAA-MM-JJ). */
   aujourdHui: string;
+  /** Émet une alerte non bloquante. */
+  alerter: (message: string) => void;
 }
 
 export function creerSchemaDemarche(options: OptionsSchema) {
+  const domainesValides = domainesEnVigueur(options.domaines, options.aujourdHui);
+  const organismesValides = organismesEnVigueur(options.organismes, options.aujourdHui);
+  const aReverifier = `vérification de plus de ${DUREE_VALIDITE_MOIS} mois, nouvelle vérification requise`;
+
   return z
     .object({
       /** Réservé aux tests : une fiche fictive est refusée hors mode test. */
@@ -136,17 +154,49 @@ export function creerSchemaDemarche(options: OptionsSchema) {
 
       // Exigences supplémentaires pour une fiche publiée.
       if (d.statut === 'publie') {
+        // Organisme de la fiche : présent dans le registre et vérifié depuis moins de 6 mois.
         if (!options.organismes.some((o) => o.id === d.organisme.id)) {
-          erreur(`organisme absent du référentiel (src/data/organismes.ts) : ${d.organisme.id}`, ['organisme', 'id']);
+          erreur(`organisme absent du registre (src/data/organismes.ts) : ${d.organisme.id}`, ['organisme', 'id']);
+        } else if (!organismesValides.some((o) => o.id === d.organisme.id)) {
+          erreur(`organisme « ${d.organisme.id} » : ${aReverifier}`, ['organisme', 'id']);
         }
+
         d.sources.forEach((s, i) => {
-          if (!estUrlAutorisee(s.url, options.domaines)) {
+          const chemin = ['sources', i];
+          const analyse = analyserUrlSource(s.url);
+          if (!analyse.ok) {
+            erreur(`source non autorisée : ${s.url} (${analyse.raison})`, [...chemin, 'url']);
+            return;
+          }
+          // Hôte EXACT : aucun sous-domaine implicite.
+          const domaine = options.domaines.find((x: DomaineAutorise) => x.domaine === analyse.hote);
+          if (!domaine) {
             erreur(
-              `source non autorisée : ${s.url} (https et domaine validé dans src/data/sources-autorisees.ts requis)`,
-              ['sources', i, 'url'],
+              `source non autorisée : ${s.url} (hôte « ${analyse.hote} » absent de src/data/sources-autorisees.ts)`,
+              [...chemin, 'url'],
+            );
+            return;
+          }
+          if (!domainesValides.includes(domaine)) {
+            erreur(`source non autorisée : ${s.url} (domaine « ${domaine.domaine} » : ${aReverifier})`, [...chemin, 'url']);
+          }
+          if (!options.organismes.some((o) => o.id === s.organismeId)) {
+            erreur(`organisme de la source absent du registre : ${s.organismeId}`, [...chemin, 'organismeId']);
+          } else if (s.organismeId !== domaine.organismeId) {
+            erreur(
+              `organisme de la source (${s.organismeId}) différent du propriétaire du domaine « ${domaine.domaine} » (${domaine.organismeId})`,
+              [...chemin, 'organismeId'],
             );
           }
         });
+
+        // Validité de 6 mois de la fiche elle-même : alerte (jamais de renouvellement automatique).
+        if (estExpire(d.derniereVerification, options.aujourdHui)) {
+          options.alerter(
+            `Fiche « ${d.titre} » : dernière vérification le ${d.derniereVerification}, ` +
+              `expirée depuis le ${dateExpiration(d.derniereVerification)} (${DUREE_VALIDITE_MOIS} mois). Nouvelle vérification requise.`,
+          );
+        }
       }
     });
 }

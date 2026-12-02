@@ -64,19 +64,23 @@ frais:
 delai:
   statut: non-verifie
 
-# Sources officielles. Pour publier : https et domaine présent dans
-# src/data/sources-autorisees.ts.
+# Sources officielles. Pour publier : https (port standard), hôte EXACT présent
+# dans src/data/sources-autorisees.ts, vérifié depuis moins de 6 mois.
+# organismeId : identifiant (src/data/organismes.ts) de l'organisme PROPRIÉTAIRE
+# du domaine de la source. Voir docs/registres.md.
 # type : site-officiel | texte-reglementaire | document-officiel
 sources:
   - id:
     titre: ""
-    organisme: ""
+    organismeId:
     type:
     url: ""
     consulteeLe: AAAA-MM-JJ
 
 # brouillon | en-verification | publie
 # Seul « publie » génère une page. Passage à « publie » après validation éditoriale.
+# derniereVerification : valable 6 mois (alerte au-delà). Ne jamais la modifier
+# sans avoir réellement refait la vérification.
 statut: brouillon
 derniereVerification: AAAA-MM-JJ
 motsCles: []

@@ -1,6 +1,7 @@
 ---
 import type { SourceOfficielle } from '../../data/types';
 import { formaterDate } from '../../lib/format';
+import { getOrganisme } from '../../data/referentiels';
 
 interface Props {
   sources: SourceOfficielle[];
@@ -25,7 +26,7 @@ const LIBELLE_TYPE = {
           <span class="muted">(site externe)</span>
         </p>
         <p class="sources__meta">
-          {LIBELLE_TYPE[s.type]}, {s.organisme}. Consulté le {formaterDate(s.consulteeLe)}.
+          {LIBELLE_TYPE[s.type]}, {getOrganisme(s.organismeId)?.nom ?? s.organismeId}. Consulté le {formaterDate(s.consulteeLe)}.
         </p>
       </li>
     ))
